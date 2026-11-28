@@ -1,0 +1,57 @@
+name: testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ${{ matrix.so }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        so: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: "testes"
+        run: dotnet test testes/Poliestiques.Testes/Poliestiques.Testes.csproj -c Release --nologo -v q --filter "Category!=Pesado"
+
+      - name: "fixos, livres e de um lado contra a OEIS"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- contagem 10
+
+      - name: "caminhos e ciclos contra os autoevitantes"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- caminhos 10
+
+      - name: "sem vertice de grau 2"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- grau 10
+
+      - name: "quantos lacos"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- lacos 10
+
+      - name: "as simetrias dos livres"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- simetria 10
+
+      - name: "Redelmeier contra o crescimento ingenuo"
+        run: dotnet run --project ferramentas/Medidor/Medidor.csproj -c Release -- juiz 10
+
+  pesado:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: "11 e 12 palitos, uma vez so"
+        run: dotnet test testes/Poliestiques.Testes/Poliestiques.Testes.csproj -c Release --nologo -v q --filter "Category=Pesado"
